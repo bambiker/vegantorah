@@ -32,3 +32,4 @@
 .toolbar button:not(:disabled) { font-size: 1.05rem; padding: 8px 18px; box-shadow: 0 0 0 3px rgba(232,201,119,.45); animation: pulse 1.6s ease-in-out 3; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(232,201,119,.15); } }
 .toolbar .tb-status strong { color: #e8c977; }
+@media print { .prep { display: none !important; } }
