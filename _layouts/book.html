@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="{{ '/assets/book.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/book-screen.css' | relative_url }}" data-pagedjs-ignore>
 <style id="page-size">@page { size: A5; }</style>
 </head>
 <body>
@@ -23,7 +24,7 @@
       <option value="A4">A4</option>
     </select>
   </label>
-  <button type="button" id="print" disabled>הדפסה / שמירה כ־PDF</button>
+  <button type="button" id="print" disabled>מכין…</button>
 </div>
 
 <div id="book-source" dir="rtl">
@@ -154,19 +155,54 @@ window.PagedConfig = { auto: false };
   var btn = document.getElementById("print"), status = document.getElementById("status");
   btn.addEventListener("click", function () { window.print(); });
 
+  // full-screen "preparing" overlay (attached to <html>, outside the content paged.js paginates)
+  var ov = document.createElement("div");
+  ov.className = "prep"; ov.setAttribute("dir", "rtl"); ov.setAttribute("role", "status");
+  ov.innerHTML = '<div class="prep-box"><div class="prep-spin" aria-hidden="true"></div>' +
+    '<p class="prep-title">מכין את הספר להדפסה…</p>' +
+    '<p class="prep-count">מעמד את הדפים</p>' +
+    '<p class="prep-note">זה לוקח כמה שניות. כשהספר יהיה מוכן יופיע כפתור ההדפסה.</p></div>';
+  document.documentElement.appendChild(ov);
+  var countEl = ov.querySelector(".prep-count");
+  // Ctrl/Cmd+P before the book is ready would print raw, unpaginated text
+  window.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "p" || e.key === "P" || e.keyCode === 80)
+        && !document.documentElement.classList.contains("book-ready")) {
+      e.preventDefault();
+      ov.querySelector(".prep-note").innerHTML = "<strong>עוד רגע…</strong> הספר עדיין בהכנה. כשיופיע למעלה הכפתור הצהוב, לחצו עליו להדפסה.";
+    }
+  }, true);
+
   var s = document.createElement("script");
   s.src = {{ '/assets/lib/paged.polyfill.min.js' | relative_url | jsonify }};
   s.onload = function () {
     var toolbar = document.getElementById("toolbar");
     toolbar.remove();
+    var n = 0;
+    class Progress extends window.Paged.Handler {
+      afterPageLayout() { n++; countEl.textContent = "עומדו " + n + " עמודים"; }
+    }
+    window.Paged.registerHandlers(Progress);
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       return window.PagedPolyfill.preview();
     }).then(function (flow) {
       document.body.prepend(toolbar);
-      status.textContent = "הספר מוכן: " + flow.total + " עמודים";
+      status.innerHTML = "<strong>✓ הספר מוכן</strong> · " + flow.total + " עמודים";
       btn.disabled = false;
+      btn.textContent = "🖨 הדפסה / שמירה כ־PDF";
       document.documentElement.classList.add("book-ready");
+      ov.classList.add("done");
+      setTimeout(function () { ov.remove(); }, 400);
+      btn.focus();
+    }).catch(function (e) {
+      countEl.textContent = "משהו השתבש בהכנת הספר. נסו לרענן את הדף.";
+      ov.classList.add("error");
+      console.error(e);
     });
+  };
+  s.onerror = function () {
+    countEl.textContent = "לא הצלחתי לטעון את רכיב העימוד. בדקו את החיבור ורעננו את הדף.";
+    ov.classList.add("error");
   };
   document.head.appendChild(s);
 })();

@@ -1,24 +1,9 @@
 /* Printable book (rendered into pages by paged.js) */
 :root { --ink: #1d2420; --muted: #5d665f; --green: #24503a; --olive: #6b7f3a; --rule: #cfc6ae; --paper: #fffdf8; }
-html { background: #e9e5dc; }
 body { margin: 0; color: var(--ink); font-family: "Frank Ruhl Libre", "David", serif; font-size: 10.5pt; line-height: 1.6; }
 .size-a4 body { font-size: 11.5pt; }
 
-/* ---------- toolbar (screen only) ---------- */
-.toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
-  padding: 10px 16px; background: var(--green); color: #f4efe2; font: 15px/1.4 Assistant, Arial, sans-serif; }
-.toolbar a { color: #f4efe2; text-decoration: none; }
-.toolbar .tb-status { flex: 1; min-width: 12em; opacity: .9; }
-.toolbar select, .toolbar button { font: inherit; border-radius: 8px; border: 0; padding: 6px 10px; }
-.toolbar button { background: #e8c977; color: #1d2420; font-weight: 700; cursor: pointer; }
-.toolbar button:disabled { opacity: .55; cursor: wait; }
-@media print { .toolbar { display: none !important; } html, body { background: none; } }
 
-/* paged.js preview on screen */
-@media screen {
-  .pagedjs_pages { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 0 48px; }
-  .pagedjs_page { background: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,.18); max-width: 100vw; overflow: hidden; }
-}
 
 /* ---------- pages ---------- */
 @page {
@@ -86,3 +71,4 @@ body { margin: 0; color: var(--ink); font-family: "Frank Ruhl Libre", "David", s
 /* end page */
 .endpage { padding-top: 58mm; text-align: center; color: var(--green); font-size: 13pt; }
 .endpage .small { font-family: Assistant, sans-serif; color: var(--muted); font-size: 9pt; }
+

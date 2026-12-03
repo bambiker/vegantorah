@@ -1,0 +1,34 @@
+/* Screen-only UI for /book/ (loaded with data-pagedjs-ignore so paged.js leaves it alone) */
+:root { --paper: #fffdf8; --green: #24503a; }
+@media screen { html { background: #e9e5dc; } }
+
+/* ---------- toolbar (screen only) ---------- */
+.toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 10px 16px; background: var(--green); color: #f4efe2; font: 15px/1.4 Assistant, Arial, sans-serif; }
+.toolbar a { color: #f4efe2; text-decoration: none; }
+.toolbar .tb-status { flex: 1; min-width: 12em; opacity: .9; }
+.toolbar select, .toolbar button { font: inherit; border-radius: 8px; border: 0; padding: 6px 10px; }
+.toolbar button { background: #e8c977; color: #1d2420; font-weight: 700; cursor: pointer; }
+.toolbar button:disabled { opacity: .55; cursor: wait; }
+@media print { .toolbar { display: none !important; } html, body { background: none; } }
+
+/* paged.js preview on screen */
+@media screen {
+  .pagedjs_pages { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 0 48px; }
+  .pagedjs_page { background: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,.18); max-width: 100vw; overflow: hidden; }
+}
+
+/* preparing overlay */
+.prep { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  background: #1f4733; color: #f4efe2; font-family: Assistant, Arial, sans-serif; text-align: center; transition: opacity .35s; }
+.prep.done { opacity: 0; }
+.prep-box { padding: 24px; max-width: 26rem; }
+.prep-spin { width: 54px; height: 54px; margin: 0 auto 18px; border: 5px solid rgba(244,239,226,.25); border-top-color: #e8c977; border-radius: 50%; animation: spin 1s linear infinite; }
+.prep.error .prep-spin { animation: none; border-color: #e07a5f; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.prep-title { font-size: 1.6rem; font-weight: 700; margin: 0 0 6px; }
+.prep-count { font-size: 1.15rem; color: #e8c977; margin: 0 0 14px; min-height: 1.5em; }
+.prep-note { font-size: 1rem; opacity: .85; margin: 0; }
+.toolbar button:not(:disabled) { font-size: 1.05rem; padding: 8px 18px; box-shadow: 0 0 0 3px rgba(232,201,119,.45); animation: pulse 1.6s ease-in-out 3; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(232,201,119,.15); } }
+.toolbar .tb-status strong { color: #e8c977; }
