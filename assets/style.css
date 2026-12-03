@@ -303,3 +303,5 @@ article.prose { padding: 1rem 0 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+.card-wide { grid-column: 1 / -1; }
