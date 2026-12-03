@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="he" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>{{ site.title }}: ספר להדפסה</title>
+<link rel="canonical" href="{{ '/' | absolute_url }}">
+<link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="{{ '/assets/book.css' | relative_url }}">
+<style id="page-size">@page { size: A5; }</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar" dir="rtl">
+  <a class="tb-home" href="{{ '/' | relative_url }}">→ חזרה לאתר</a>
+  <span class="tb-status" id="status">מכין את הספר…</span>
+  <label>גודל דף
+    <select id="size">
+      <option value="A5">A5 (חוברת)</option>
+      <option value="A4">A4</option>
+    </select>
+  </label>
+  <button type="button" id="print" disabled>הדפסה / שמירה כ־PDF</button>
+</div>
+
+<div id="book-source" dir="rtl">
+{%- assign seen = "" -%}
+{%- assign n = 0 -%}
+
+<section class="cover">
+  <div class="cover-mark">{% include leaf.svg %}</div>
+  <p class="cover-bsd">בס"ד</p>
+  <h1 class="cover-title">{{ site.title }}</h1>
+  <p class="cover-sub">דברי תורה צמחוניים וטבעוניים<br>על פרשות השבוע, החגים והמועדים</p>
+  <p class="cover-verse">״וְאַרְיֵה כַּבָּקָר יֹאכַל־תֶּבֶן״<small>ישעיהו יא, ז</small></p>
+  <p class="cover-date">הופק <span class="js-hebdate">היום</span></p>
+</section>
+
+<section class="colophon">
+  <p><strong>{{ site.title }}</strong></p>
+  <p>{{ site.tagline }}</p>
+  <p>המהדורה המעודכנת באתר:<br><span class="ltr">{{ '/' | absolute_url | replace: 'https://', '' }}</span></p>
+  <p>תאריך הפקה: <span class="js-hebdate-full">—</span></p>
+  <p class="small">ציוני הפסוקים לפי פרקים; קישורי הפסוקים באתר לפי החלוקה לסדרים, מקור: מסדירים (masdirim.org).</p>
+  <p class="small">נשמח לקבל הארות והערות דרך דף ״צור קשר״ באתר.</p>
+</section>
+
+<section class="toc">
+  <h2>תוכן העניינים</h2>
+  {%- assign intro = site.pages | where: "url", "/" | first %}
+  <ol class="toc-list"><li><a href="#intro">פתח דבר</a></li></ol>
+  {%- for b in site.data.home.books %}
+  <h3>ספר {{ b.name }}</h3>
+  <ol class="toc-list">
+    {%- for it in b.items %}{% assign key = it.url | prepend: "|" | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: key %}{% assign n = n | plus: 1 %}
+    <li><a href="#a{{ n }}">{{ it.title }}</a></li>{% endunless %}{% endfor %}
+  </ol>
+  {%- endfor %}
+  <h3>חגים ומועדים</h3>
+  <ol class="toc-list">
+    {%- for it in site.data.home.holidays %}{% assign key = it.url | prepend: "|" | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: key %}{% assign n = n | plus: 1 %}
+    <li><a href="#a{{ n }}">{{ it.title }}</a></li>{% endunless %}{% endfor %}
+  </ol>
+  <h3>נספחים</h3>
+  <ol class="toc-list">
+    {%- for it in site.data.home.more %}{% assign key = it.url | prepend: "|" | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: key %}{% assign n = n | plus: 1 %}
+    <li><a href="#a{{ n }}">{{ it.title }}</a></li>{% endunless %}{% endfor %}
+  </ol>
+</section>
+
+<article class="chapter intro" id="intro">
+  <h2 class="chapter-title run">פתח דבר</h2>
+  <div class="prose">{{ intro.content }}</div>
+</article>
+
+{%- assign seen = "" -%}{%- assign n = 0 -%}
+{%- for b in site.data.home.books %}
+<section class="part"><h2 class="part-title">ספר {{ b.name }}</h2><div class="part-mark">{% include leaf.svg %}</div></section>
+{%- for it in b.items %}{% assign key = it.url | prepend: "|" | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: key %}{% assign n = n | plus: 1 %}{% assign p = site.pages | where: "url", it.url | first %}
+<article class="chapter" id="a{{ n }}" data-running="ספר {{ b.name }}">
+  <p class="chapter-eyebrow run">פרשת {{ it.title }}</p>
+  <h2 class="chapter-title">{{ p.title }}</h2>
+  <div class="prose">{{ p.content }}</div>
+</article>
+{%- endunless %}{% endfor %}
+{%- endfor %}
+
+<section class="part"><h2 class="part-title">חגים ומועדים</h2><div class="part-mark">{% include leaf.svg %}</div></section>
+{%- for it in site.data.home.holidays %}{% assign key = it.url | prepend: "|" | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: key %}{% assign n = n | plus: 1 %}{% assign p = site.pages | where: "url", it.url | first %}
+<article class="chapter" id="a{{ n }}" data-running="חגים ומועדים">
+  <p class="chapter-eyebrow run">{{ it.title }}</p>
+  <h2 class="chapter-title">{{ p.title }}</h2>
+  <div class="prose">{{ p.content }}</div>
+</article>
+{%- endunless %}{% endfor %}
+
+<section class="part"><h2 class="part-title">נספחים</h2><div class="part-mark">{% include leaf.svg %}</div></section>
+{%- for it in site.data.home.more %}{% assign key = it.url | prepend: "|" | append: "|" %}{% unless seen contains key %}{% assign seen = seen | append: key %}{% assign n = n | plus: 1 %}{% assign p = site.pages | where: "url", it.url | first %}
+<article class="chapter" id="a{{ n }}" data-running="נספחים">
+  <h2 class="chapter-title run">{{ p.title }}</h2>
+  <div class="prose">{{ p.content }}</div>
+</article>
+{%- endunless %}{% endfor %}
+
+<section class="endpage">
+  <div class="part-mark">{% include leaf.svg %}</div>
+  <p>״וְאַרְיֵה כַּבָּקָר יֹאכַל־תֶּבֶן״</p>
+  <p class="small">הופק <span class="js-hebdate">היום</span></p>
+</section>
+</div>
+
+<script>
+window.PagedConfig = { auto: false };
+(function () {
+  // ---- Hebrew date (gematria) ----
+  function gem(n) {
+    var ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+    var tens = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
+    var hund = ["", "ק", "ר", "ש", "ת", "תק", "תר", "תש", "תת", "תתק"];
+    var s = hund[Math.floor(n / 100)], r = n % 100;
+    if (r === 15) s += "טו"; else if (r === 16) s += "טז"; else s += tens[Math.floor(r / 10)] + ones[r % 10];
+    return s.length > 1 ? s.slice(0, -1) + "״" + s.slice(-1) : s + "׳";
+  }
+  function hebDate(d) {
+    var parts = {};
+    new Intl.DateTimeFormat("he-u-ca-hebrew-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      .formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+    return { weekday: parts.weekday, text: gem(+parts.day) + " ב" + parts.month + " " + gem(+parts.year % 1000) };
+  }
+  var now = new Date(), h;
+  try { h = hebDate(now); } catch (e) { h = null; }
+  var greg = now.toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
+  var time = now.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+  var short = h ? h.text : greg;
+  var full = h ? h.weekday + ", " + h.text + " (" + greg + "), בשעה " + time : greg + ", " + time;
+  document.querySelectorAll(".js-hebdate").forEach(function (el) { el.textContent = short; });
+  document.querySelectorAll(".js-hebdate-full").forEach(function (el) { el.textContent = full; });
+
+  // ---- page size choice ----
+  var sizeSel = document.getElementById("size");
+  var size = (new URLSearchParams(location.search).get("size") || "A5").toUpperCase();
+  if (size !== "A4") size = "A5";
+  sizeSel.value = size;
+  document.getElementById("page-size").textContent = "@page { size: " + size + "; }";
+  document.documentElement.classList.add("size-" + size.toLowerCase());
+  sizeSel.addEventListener("change", function () { location.search = "?size=" + sizeSel.value; });
+
+  // print-only: links are not clickable on paper
+  document.querySelectorAll("#book-source .prose a").forEach(function (a) { a.removeAttribute("target"); });
+
+  var btn = document.getElementById("print"), status = document.getElementById("status");
+  btn.addEventListener("click", function () { window.print(); });
+
+  var s = document.createElement("script");
+  s.src = {{ '/assets/vendor/paged.polyfill.min.js' | relative_url | jsonify }};
+  s.onload = function () {
+    var toolbar = document.getElementById("toolbar");
+    toolbar.remove();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+      return window.PagedPolyfill.preview();
+    }).then(function (flow) {
+      document.body.prepend(toolbar);
+      status.textContent = "הספר מוכן: " + flow.total + " עמודים";
+      btn.disabled = false;
+      document.documentElement.classList.add("book-ready");
+    });
+  };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

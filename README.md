@@ -48,3 +48,10 @@ The site will be at `https://bambiker.github.io/vegantorah/`.
 bundle install
 bundle exec jekyll serve
 ```
+
+## Printable book
+
+`/book/` (layout `_layouts/book.html`, styles `assets/book.css`) collects every page listed in
+`_data/home.yml` into one book, paginated in the browser by paged.js (`assets/vendor/`).
+It always reflects the current site content; the Hebrew production date is set when the page is opened.
+Open it, wait for "הספר מוכן", then print / save as PDF. The page is `noindex` and kept out of the sitemap.
